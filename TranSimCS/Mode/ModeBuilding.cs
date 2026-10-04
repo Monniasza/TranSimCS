@@ -21,7 +21,7 @@ namespace TranSimCS.Mode {
         public GameWindow Window { get; }
 
         public FacilityModuleType SelectedModuleType { get; set; } = FacilityModuleType.Hub;
-        public Vector3i SelectedModuleSize { get; set; } = new Vector3i(8, 4, 8);
+        public Vector3i SelectedModuleSize = new Vector3i(8, 4, 8);
         public FacilityResourceType SelectedResource { get; set; } = FacilityResourceType.GeneralCargo;
         public float PlacementRotationDeg { get; set; } = 0f;
 
@@ -219,6 +219,10 @@ namespace TranSimCS.Mode {
                             SelectedResource = (FacilityResourceType)currentResIdx;
                             RecreatePreviewModule();
                         }
+
+                        ImGui.SeparatorText("Size");
+                        bool sizeChanged = ImGui.DragInt3("Module Size (X, Y, Z)", ref SelectedModuleSize.x, 0.05f, 1, 64);
+                        if (sizeChanged) RecreatePreviewModule();
 
                         ImGui.Separator();
                         ImGui.Text("Facility Attachment Snapping:");
