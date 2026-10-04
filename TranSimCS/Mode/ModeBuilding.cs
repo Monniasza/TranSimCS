@@ -26,7 +26,6 @@ namespace TranSimCS.Mode {
         public float PlacementRotationDeg { get; set; } = 0f;
 
         public bool EnableSocketSnap { get; set; } = true;
-        public bool EnableGridSnap { get; set; } = true;
         public float SocketSnapThreshold { get; set; } = 8.0f;
 
         public FacilityModule? PreviewModule { get; private set; }
@@ -69,8 +68,8 @@ namespace TranSimCS.Mode {
         public void Update(double dt) {
             if (PreviewModule == null) RecreatePreviewModule();
 
-            // Intersect mouse ray with ground plane
-            var plane = new Plane(0, 1, 0, 0);
+            // Intersect mouse ray with snapping grid plane
+            var plane = Window.snappingGrid.CreateSnappingPlane();
             var groundPoint = GeometryUtils.IntersectRayPlane(Window.MouseRay, plane);
             if (!groundPoint.IsFinite()) return;
 
@@ -86,7 +85,7 @@ namespace TranSimCS.Mode {
                 Window.snappingGrid,
                 SocketSnapThreshold,
                 EnableSocketSnap,
-                EnableGridSnap
+                Window.SnappingEnabled
             );
 
             // Position preview module at target location
@@ -222,17 +221,19 @@ namespace TranSimCS.Mode {
                         }
 
                         ImGui.Separator();
-                        ImGui.Text("Placement & Snapping Controls:");
+                        ImGui.Text("Facility Attachment Snapping:");
                         
                         bool socketSnap = EnableSocketSnap;
                         if (ImGui.Checkbox("Enable Socket Snapping", ref socketSnap)) EnableSocketSnap = socketSnap;
 
-                        bool gridSnap = EnableGridSnap;
-                        if (ImGui.Checkbox("Enable Grid Snapping", ref gridSnap)) EnableGridSnap = gridSnap;
-
                         float threshold = SocketSnapThreshold;
                         if (ImGui.SliderFloat("Socket Threshold (m)", ref threshold, 2f, 20f)) SocketSnapThreshold = threshold;
 
+                        ImGui.Separator();
+                        // Render standard Snapping Grid Controls
+                        Window.ShowSnappingSettings();
+
+                        ImGui.Separator();
                         float rot = PlacementRotationDeg;
                         if (ImGui.SliderFloat("Rotation (deg)", ref rot, 0f, 360f)) PlacementRotationDeg = rot;
 
