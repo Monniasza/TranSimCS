@@ -80,6 +80,8 @@ namespace TranSimCS.SilkNet {
             ImGui.PopFont();
 
             if (ImGui.BeginMenu("Settings")) {
+                ImGui.DragFloat("Font size", ref Settings.FontSize, 0.02f, 8, 64);
+                if(Settings.FontSize < 8) Settings.FontSize = 8;
                 ImGui.DragInt("Number of spline points", ref Settings.RoadAccuracy, 0.1f, 2, 257);
                 if (Settings.RoadAccuracy < 2) Settings.RoadAccuracy = 2;
                 ImGui.DragFloat("Car spawn rate", ref Settings.CarSpawnRate);
@@ -130,7 +132,6 @@ namespace TranSimCS.SilkNet {
 
             var mousePos = ImGui.GetIO().MousePos;
             var drawList = ImGui.GetForegroundDrawList();
-            const float fontSize = 24f;
 
             string symbol;
             Vector4 color;

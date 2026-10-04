@@ -21,10 +21,12 @@ namespace TranSimCS.Setting {
         public static ref bool SpawnCars => ref _data.SpawnCars;
         public static ref float CarSpawnRate => ref _data.CarSpawnRate;
         public static ref float DayTimeLength => ref _data.DayTimeLength;
+        public static ref float FontSize => ref _data.FontSize;
 
         [Conditional("DEBUG")]
         public static void Validate() {
             Debug.Assert(_data.RoadAccuracy >= 2, "Accuracy must be at least 2");
+            Debug.Assert(FontSize > 0, "Font size must be positive");
         }
 
         public static SettingsData GetAll() {
@@ -47,7 +49,8 @@ namespace TranSimCS.Setting {
             DayNightCycle = true,
             SpawnCars = false,
             CarSpawnRate = 0.2f,
-            DayTimeLength = 60
+            DayTimeLength = 60,
+            FontSize = 16
         };
 
         public int RoadAccuracy;
@@ -57,6 +60,7 @@ namespace TranSimCS.Setting {
         public bool SpawnCars;
         public float CarSpawnRate;
         public float DayTimeLength;
+        public float FontSize;
     }
 
     public class SettingsDataConverter : JsonConverter<SettingsData> {
@@ -92,6 +96,10 @@ namespace TranSimCS.Setting {
                         reader0.Read();
                         data.DayTimeLength = reader0.GetSingle();
                         break;
+                    case "fontSize":
+                        reader0.Read();
+                        data.FontSize = reader0.GetSingle();
+                        break;
                     default:
                         reader0.Skip();
                         break;
@@ -116,6 +124,7 @@ namespace TranSimCS.Setting {
             writer.WriteBoolean("spawnCars", value.SpawnCars);
             writer.WriteNumber("carFreq", value.CarSpawnRate);
             writer.WriteNumber("dayTimeLength", value.DayTimeLength);
+            writer.WriteNumber("fontSize", value.FontSize);
 
             writer.WriteEndObject();
         }

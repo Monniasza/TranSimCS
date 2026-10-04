@@ -21,7 +21,7 @@ OS2Version: 0
 OS2_WeightWidthSlopeOnly: 0
 OS2_UseTypoMetrics: 1
 CreationTime: 1790948633
-ModificationTime: 1791054811
+ModificationTime: 1791098679
 PfmFamily: 17
 TTFWeight: 400
 TTFWidth: 5
@@ -657,10 +657,22 @@ EndChar
 StartChar: uniE00F
 Encoding: 57359 57359 15
 Width: 64
-Flags: HW
+Flags: HWO
 LayerCount: 2
 Fore
-Validated: 1
+SplineSet
+40 32 m 1
+ 24 32 l 1
+ 24 16 l 1
+ 40 16 l 1
+ 40 32 l 1
+12 36 m 1
+ 32 57 l 1
+ 52 36 l 1
+ 52 0 l 1
+ 12 0 l 1
+ 12 36 l 1
+EndSplineSet
 EndChar
 
 StartChar: uniE010

@@ -108,7 +108,7 @@ namespace TranSimCS.SilkNet {
                 new PickMode(this), new ModeDemolish(this), new ModeNode(this), new ModeSegment(this),
                 new ModeSection(this), new ModeConnection(this), new ModeMoveIt(this),
                 new ModeReverse(this), new ModeSplit(this), new ModeSplitAt(this), new ModeSpline(this),
-                new ModeTrafficLights(this), new ModeScreenshot(this), //new ModeRoadBuilder(this),
+                new ModeTrafficLights(this), new ModeScreenshot(this), new ModeBuilding(this), //new ModeRoadBuilder(this),
             ];
             _mode = AvailableModes[0];
             snappingGrid = new();
@@ -282,6 +282,10 @@ namespace TranSimCS.SilkNet {
                 if (!File.Exists(path)) throw new FileNotFoundException($"Font file not found: {path}");
             }
 
+            var s0 = Settings.FontSize;
+            var s1 = s0 * 2;
+            var s2 = s0 * 4;
+
             var io = ImGui.GetIO();
 
             var fontPath = Path.Combine(Program.DataRoot, "Files", "fonts", "ARIAL.TTF");
@@ -291,7 +295,7 @@ namespace TranSimCS.SilkNet {
             VerifyPath(iconPath);
 
             // Base font (16px Arial)
-            var arial = io.Fonts.AddFontFromFileTTF(fontPath, 16.0f, null, io.Fonts.GetGlyphRangesDefault());
+            var arial = io.Fonts.AddFontFromFileTTF(fontPath, s0, null, io.Fonts.GetGlyphRangesDefault());
 
             _iconGlyphRanges = (ushort*)Marshal.AllocHGlobal(
                 3 * sizeof(ushort));
@@ -304,28 +308,28 @@ namespace TranSimCS.SilkNet {
             _iconFontConfig = ImGuiNative.ImFontConfig_ImFontConfig();
             _iconFontConfig->MergeMode = 1;
             _iconFontConfig->PixelSnapH = 1;
-            _iconFontConfig->GlyphMinAdvanceX = 16;
-            _iconFontConfig->GlyphMaxAdvanceX = 16;
+            _iconFontConfig->GlyphMinAdvanceX = s0;
+            _iconFontConfig->GlyphMaxAdvanceX = s0;
             _iconFontConfig->GlyphRanges = _iconGlyphRanges;
 
             iconFont = io.Fonts.AddFontFromFileTTF(
-                iconPath, 16.0f, _iconFontConfig
+                iconPath, s1, _iconFontConfig
             );
 
             // 32 px merged large font (32px Arial + 32px icons)
             largeIconFont = io.Fonts.AddFontFromFileTTF(
-                fontPath, 32.0f, null, io.Fonts.GetGlyphRangesDefault()
+                fontPath, s1, null, io.Fonts.GetGlyphRangesDefault()
             );
 
             _largeIconFontConfig = ImGuiNative.ImFontConfig_ImFontConfig();
             _largeIconFontConfig->MergeMode = 1;
             _largeIconFontConfig->PixelSnapH = 1;
-            _largeIconFontConfig->GlyphMinAdvanceX = 32;
-            _largeIconFontConfig->GlyphMaxAdvanceX = 32;
+            _largeIconFontConfig->GlyphMinAdvanceX = s1;
+            _largeIconFontConfig->GlyphMaxAdvanceX = s1;
             _largeIconFontConfig->GlyphRanges = _iconGlyphRanges;
 
             io.Fonts.AddFontFromFileTTF(
-                iconPath, 64.0f, _largeIconFontConfig
+                iconPath, s2, _largeIconFontConfig
             );
 
 
