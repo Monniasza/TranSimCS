@@ -82,7 +82,6 @@ namespace TranSimCS.Worlds.Building {
                         break;
                     case "connectedids":
                         JsonProcessor.ReadJsonArrayProperties(ref reader0, (ref Utf8JsonReader r, int idx) => {
-                            //r.Read();
                             if (Guid.TryParse(r.GetString(), out var g)) connectedIds.Add(g);
                         });
                         break;
