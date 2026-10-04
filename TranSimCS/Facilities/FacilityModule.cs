@@ -88,6 +88,11 @@ namespace TranSimCS.Facilities {
                     break;
             }
 
+            Storage.Capacity *= UnitSizeProp.Value.Volume(); // Scale storage capacity based on module volume
+            if(Terminal != null)  // Scale docking slots based on module volume
+                Terminal.MaxDockingSlots *= UnitSizeProp.Value.x + UnitSizeProp.Value.z;
+            
+
             GenerateDefaultSockets();
             Mesh.Invalidate();
         }

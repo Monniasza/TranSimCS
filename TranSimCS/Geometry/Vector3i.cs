@@ -94,6 +94,8 @@ namespace TranSimCS.Geometry {
         public override int GetHashCode() {
             return HashCode.Combine(x, y, z);
         }
+
+        public float Volume() => x * y * z;
     }
 
     public static class SpanMethods {
