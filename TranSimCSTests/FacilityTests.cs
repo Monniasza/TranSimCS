@@ -173,6 +173,34 @@ namespace TranSimCSTests {
         }
 
         [Fact]
+        public void TestDifferentSizedModuleCommonFloorSnapping() {
+            var world = new TSWorld();
+            
+            // Existing tall module (height = 10)
+            var tallMod = new FacilityModule(FacilityModuleType.Hub, new Vector3i(8, 10, 8));
+            tallMod.PositionProp.Value = new PositionEulerAngles(Vector3.Zero, 0);
+            world.Buildings.data.Add(tallMod);
+
+            // Candidate short module (height = 2)
+            var shortMod = new FacilityModule(FacilityModuleType.StorageWarehouse, new Vector3i(8, 2, 8));
+            var rawPos = new PositionEulerAngles(new Vector3(5f, 0f, 0f), 0);
+
+            SnapResult result = FacilitySnapping.FindBestSnap(
+                world,
+                shortMod,
+                rawPos,
+                null,
+                socketSnapThreshold: 15.0f,
+                allowSocketSnap: true,
+                allowGridSnap: false
+            );
+
+            Assert.True(result.IsSnapped);
+            // Verify both modules snap to common floor Y = 0
+            Assert.Equal(0f, result.TargetPosition.Position.Y);
+        }
+
+        [Fact]
         public void TestFacilityModuleSerialization() {
             var world = new TSWorld();
             var module = new FacilityModule(FacilityModuleType.TruckTerminal);

@@ -17,6 +17,7 @@ namespace TranSimCS.Facilities {
 
     /// <summary>
     /// Computes snapping alignments for facility modules (Socket-to-Socket and SnappingGrid).
+    /// Enforces common floor level alignment when snapping modules of varying heights.
     /// </summary>
     public static class FacilitySnapping {
         /// <summary>
@@ -80,8 +81,13 @@ namespace TranSimCS.Facilities {
                                     var rotMatrix = alignedRotationPos.CalcReferenceMatrix();
                                     var candLocalOffsetWorld = Vector3.Transform(candSocket.LocalPosition, rotMatrix);
                                     
-                                    // Final candidate module origin position so sockets coincide exactly
+                                    // Final candidate module origin position so sockets coincide
                                     Vector3 alignedOrigin = targetWorldPos - candLocalOffsetWorld;
+
+                                    // Enforce common floor level for side-by-side modules of different heights
+                                    if (candSocket.SocketType != "Roof" && targetSocket.SocketType != "Roof") {
+                                        alignedOrigin.Y = existingModule.PositionProp.Value.Position.Y;
+                                    }
 
                                     PositionEulerAngles finalPos = new PositionEulerAngles(
                                         alignedOrigin,

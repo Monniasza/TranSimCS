@@ -26,11 +26,20 @@ namespace TranSimCS.Facilities {
         public List<Guid> ConnectedModuleIds { get; } = new();
 
         public FacilityModule() : base() {
+            RegisterSizeListener();
             ConfigureModuleDefaults(FacilityModuleType.Hub);
         }
 
         public FacilityModule(FacilityModuleType type, Vector3i? size = null) : base() {
+            RegisterSizeListener();
             ConfigureModuleDefaults(type, size);
+        }
+
+        private void RegisterSizeListener() {
+            UnitSizeProp.ValueChanged += (sender, old, value) => {
+                GenerateDefaultSockets();
+                Mesh.Invalidate();
+            };
         }
 
         public void ConfigureModuleDefaults(FacilityModuleType type, Vector3i? size = null) {
@@ -84,24 +93,26 @@ namespace TranSimCS.Facilities {
         }
 
         /// <summary>
-        /// Generates standard attachment sockets along module boundaries.
+        /// Generates standard attachment sockets along module boundaries at floor level.
         /// </summary>
         public void GenerateDefaultSockets() {
             Sockets.Clear();
             var size = UnitSizeProp.Value;
             float w = size.x * 2.0f; // Half width in meters (size.x * 4 / 2)
             float d = size.z * 2.0f; // Half depth in meters (size.z * 4 / 2)
-            float h = size.y * 2.0f; // Mid height in meters
+            float h = 0f;            // Floor level in meters (common ground plane)
 
-            // Sockets on 4 sides (N, S, E, W) in local model coordinates
-            Sockets.Add(new FacilitySocket("North", new Vector3(w, h, 0), Vector3.UnitX, "Standard"));
-            Sockets.Add(new FacilitySocket("South", new Vector3(-w, h, 0), -Vector3.UnitX, "Standard"));
-            Sockets.Add(new FacilitySocket("East",  new Vector3(0, h, d), Vector3.UnitZ, "Standard"));
-            Sockets.Add(new FacilitySocket("West",  new Vector3(0, h, -d), -Vector3.UnitZ, "Standard"));
+            Vector3 offset = new(w, 0, d); // Offset for socket placement
+
+            // Sockets on 4 sides (N, S, E, W) aligned to common floor level
+            Sockets.Add(new FacilitySocket("North", offset + new Vector3(w, h, 0), Vector3.UnitX, "Standard"));
+            Sockets.Add(new FacilitySocket("South", offset + new Vector3(-w, h, 0), -Vector3.UnitX, "Standard"));
+            Sockets.Add(new FacilitySocket("East",  offset + new Vector3(0, h, d), Vector3.UnitZ, "Standard"));
+            Sockets.Add(new FacilitySocket("West",  offset + new Vector3(0, h, -d), -Vector3.UnitZ, "Standard"));
 
             if (ModuleType == FacilityModuleType.TruckTerminal || ModuleType == FacilityModuleType.FreightRailTerminal) {
-                Sockets.Add(new FacilitySocket("DockBay1", new Vector3(0, 0.5f, d), Vector3.UnitZ, "Dock"));
-                Sockets.Add(new FacilitySocket("DockBay2", new Vector3(0, 0.5f, -d), -Vector3.UnitZ, "Dock"));
+                Sockets.Add(new FacilitySocket("DockBay1", offset + new Vector3(0, 0f, d), Vector3.UnitZ, "Dock"));
+                Sockets.Add(new FacilitySocket("DockBay2", offset + new Vector3(0, 0f, -d), -Vector3.UnitZ, "Dock"));
             }
         }
 
