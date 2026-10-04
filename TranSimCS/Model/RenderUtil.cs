@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Numerics;
@@ -87,8 +87,16 @@ namespace TranSimCS.Model {
 
         public static void DrawLine(this Mesh rb, Vector3 start, Vector3 end, Vector3 normal, Color c, float width = 0.2f, float length = 1) {
             var len = end - start;
-            var cross = Vector3.Cross(normal, len).Normalized();
-            cross *= width / 2;
+            if (len.LengthSquared() < 0.000001f) return;
+            var cross = Vector3.Cross(normal, len);
+            if (cross.LengthSquared() < 0.0001f) {
+                var altNormal = MathF.Abs(normal.X) < 0.9f ? Vector3.UnitX : Vector3.UnitZ;
+                cross = Vector3.Cross(altNormal, len);
+                if (cross.LengthSquared() < 0.0001f) {
+                    cross = Vector3.UnitX;
+                }
+            }
+            cross = cross.Normalized() * (width / 2);
 
             var p1 = end - cross;
             var p2 = end + cross;

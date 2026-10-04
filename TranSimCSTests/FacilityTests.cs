@@ -202,5 +202,22 @@ namespace TranSimCSTests {
             Assert.Equal(10f, loadedModule.PositionProp.Value.Position.X);
             Assert.Equal(150f, loadedModule.Storage!.CurrentAmount);
         }
+
+        [Fact]
+        public void TestVerticalLineDrawSafety() {
+            var mesh = new TranSimCS.Model.Mesh();
+            Vector3 start = new Vector3(0, 0, 0);
+            Vector3 end = new Vector3(0, 6f, 0);
+            
+            // DrawLine with normal parallel to direction (UnitY)
+            TranSimCS.Model.RenderUtil.DrawLine(mesh, start, end, Vector3.UnitY, TranSimCS.Colors.White, 0.4f);
+
+            Assert.NotEmpty(mesh.Vertices);
+            foreach (var v in mesh.Vertices) {
+                Assert.True(float.IsFinite(v.Position.X));
+                Assert.True(float.IsFinite(v.Position.Y));
+                Assert.True(float.IsFinite(v.Position.Z));
+            }
+        }
     }
 }

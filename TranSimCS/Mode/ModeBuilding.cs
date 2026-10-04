@@ -194,7 +194,7 @@ namespace TranSimCS.Mode {
             // 3. Highlight selected module in 3D
             if (SelectedWorldModule != null) {
                 var selPos = SelectedWorldModule.PositionProp.Value.Position;
-                lineBin.DrawLine(selPos, selPos + Vector3.UnitY * 6f, Vector3.UnitY, Colors.White, 0.4f);
+                lineBin.DrawLine(selPos, selPos + Vector3.UnitY * 6f, Vector3.UnitX, Colors.White, 0.4f);
             }
         }
 
