@@ -30,7 +30,6 @@ namespace TranSimCS.Facilities {
         /// Calculates the world position and world facing normal of this socket given the host module's position/rotation.
         /// </summary>
         public (Vector3 WorldPosition, Vector3 WorldNormal) GetWorldSocket(PositionEulerAngles modulePos) {
-            var refFrame = modulePos.CalcReferenceFrame();
             var matrix = modulePos.CalcReferenceMatrix();
             var worldPos = Vector3.Transform(LocalPosition, matrix);
             var worldNormal = Vector3.TransformNormal(LocalNormal, matrix);
