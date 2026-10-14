@@ -75,6 +75,7 @@
     <PackageReference Include="LanguageExt.Core" Version="4.4.9" />
     <PackageReference Include="MadWorldNL.EarCut" Version="1.1.0" />
     <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.16.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.9.0" />
     <PackageReference Include="NetOctree" Version="2.1.0" />
     <PackageReference Include="NLog" Version="6.0.4" />
     <PackageReference Include="Silk.NET" Version="2.23.0" />

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.36127.28
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12224.181
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranSimCS", "TranSimCS\TranSimCS.csproj", "{32494F9B-04F4-494B-8E26-7BCC9A525BC2}"
 EndProject
@@ -15,6 +15,11 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranSimBlobGenerator", "TranSimBlobGenerator\TranSimBlobGenerator.csproj", "{22AE9D9F-F1C3-46B4-BF7E-5A80C884F6D0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranSimCSHarness", "TranSimCSHarness\TranSimCSHarness.csproj", "{73CDFE28-50F9-4E0B-936D-6770F133F2B5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranSimCompiler", "TranSimCompiler\TranSimCompiler.csproj", "{26792478-A74B-48C7-91E6-CEB642E4BBA3}"
+	ProjectSection(ProjectDependencies) = postProject
+		{32494F9B-04F4-494B-8E26-7BCC9A525BC2} = {32494F9B-04F4-494B-8E26-7BCC9A525BC2}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -86,6 +91,18 @@ Global
 		{73CDFE28-50F9-4E0B-936D-6770F133F2B5}.Release|x64.Build.0 = Release|Any CPU
 		{73CDFE28-50F9-4E0B-936D-6770F133F2B5}.Release|x86.ActiveCfg = Release|Any CPU
 		{73CDFE28-50F9-4E0B-936D-6770F133F2B5}.Release|x86.Build.0 = Release|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Debug|x64.Build.0 = Debug|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Debug|x86.Build.0 = Debug|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Release|x64.ActiveCfg = Release|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Release|x64.Build.0 = Release|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Release|x86.ActiveCfg = Release|Any CPU
+		{26792478-A74B-48C7-91E6-CEB642E4BBA3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

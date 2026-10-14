@@ -12,10 +12,9 @@ namespace TranSimCS.ModularObject {
 
         public required ObjectFactory Factory { get; init; }
 
-        //public IPositionDefinition? Position { get; init; }
-        //public IMeshDefinition? Mesh { get; init; }
-        //public ISimulationDefinition? Simulation { get; init; }
-        //public ISerializationDefinition? Serialization { get; init; }
+        public bool IsIPosition { get; init; }
+        public bool IsIObjMesh { get; init; }
+        public bool IsISimulation { get; init; }
 
         public required ObjectIndexDefinition Index { get; init; }
     }
