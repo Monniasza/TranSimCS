@@ -19,7 +19,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
         public float Radius = 40f;
         public float RotationDeg = 0f;
         public int CirculationLanes = 2;
-        public float UpperElevation = 0f;
+        public float UpperElevation = 6f;
         public float StubLength = 40f;
         public JunctionLightMode Lights = JunctionLightMode.Auto;
         public float PhaseDuration = 20f;
@@ -172,22 +172,23 @@ namespace TranSimCS.Mode.JunctionGenerator {
                 float rel = WrapAngle(angles[j] - angles[i]);
                 var laneStrips = new List<PlannedLaneStrip>();
                 if (MathF.Abs(rel) > 3 * MathF.PI / 4) {
-                    //Through pair: inbound curb ranks to outbound curb ranks, both directions
-                    for (int k = 0; k < Math.Min(s.LeftLanes, s.RightLanes); k++) {
+                    //Through movements in both directions: every inbound lane rank continues, curbs to curbs
+                    for (int k = 0; k < laneCount; k++) {
                         laneStrips.Add(new(i, k, j, laneCount - 1 - k, true, s.LaneSpec, 0));
                         laneStrips.Add(new(j, k, i, laneCount - 1 - k, true, s.LaneSpec, 0));
                     }
                 } else {
                     //For rel in (0,π) i→j is a left turn and j→i a right turn; for rel in (-π,0) the reverse.
-                    //Right turns pair curb inbound lanes to curb outbound lanes, left turns the median-side lanes.
-                    for (int k = 0; k < Math.Min(s.LeftLanes, s.RightLanes); k++)
+                    //Right turns enter from the curb ranks, left turns from the median ranks; arrival half-lanes
+                    //mirror lateral positions, so curb rank r arrives at ascending index r and departs at n-1-r.
+                    for (int r = 0; r < s.RightLanes; r++)
                         laneStrips.Add(rel > 0
-                            ? new(j, k, i, laneCount - 1 - k, true, s.LaneSpec, 0)
-                            : new(i, k, j, laneCount - 1 - k, true, s.LaneSpec, 0));
-                    for (int v = 0; v < Math.Min(s.LeftLanes, s.RightLanes); v++)
+                            ? new(j, r, i, laneCount - 1 - r, true, s.LaneSpec, 0)
+                            : new(i, r, j, laneCount - 1 - r, true, s.LaneSpec, 0));
+                    for (int v = 0; v < s.LeftLanes; v++)
                         laneStrips.Add(rel > 0
-                            ? new(i, s.LeftLanes - 1 - v, j, s.LeftLanes + v, true, s.LaneSpec, 0)
-                            : new(j, s.LeftLanes - 1 - v, i, s.LeftLanes + v, true, s.LaneSpec, 0));
+                            ? new(i, laneCount - 1 - v, j, v, true, s.LaneSpec, 0)
+                            : new(j, laneCount - 1 - v, i, v, true, s.LaneSpec, 0));
                 }
                 strips.Add(new(i, j, laneStrips, FinishKind.Kerb, null, NodeEnd.Backward, NodeEnd.Backward));
             }
@@ -247,19 +248,19 @@ namespace TranSimCS.Mode.JunctionGenerator {
                 strips.Add(new(s.Arms + i, next, laneStrips, FinishKind.FromSettings));
             }
 
-            //Entry branch: fork_i → R_in(i), one-way, yield. Entering traffic merges into the outermost ring lane.
+            //Entry branch: fork_i → R_in(i), one-way, yield. Every entry lane feeds the outermost ring lanes.
             for (int i = 0; i < s.Arms; i++) {
                 var laneStrips = new List<PlannedLaneStrip>();
-                for (int k = 0; k < Math.Min(s.LeftLanes, c); k++)
-                    laneStrips.Add(new(2 * s.Arms + i, k, i, c - 1 - k, true, s.LaneSpec, LaneFlags.Yield));
+                for (int r = 0; r < n; r++)
+                    laneStrips.Add(new(2 * s.Arms + i, n - 1 - r, i, c - 1 - Math.Min(r, c - 1), true, s.LaneSpec, LaneFlags.Yield));
                 strips.Add(new(2 * s.Arms + i, i, laneStrips, FinishKind.FromSettings, null, NodeEnd.Backward, NodeEnd.Backward));
             }
 
-            //Exit branch: R_out(i) → fork_i, one-way. Exiting traffic comes from the outermost ring lane.
+            //Exit branch: R_out(i) → fork_i, one-way. Exiting traffic comes from the outermost ring lanes.
             for (int i = 0; i < s.Arms; i++) {
                 var laneStrips = new List<PlannedLaneStrip>();
-                for (int r = 0; r < Math.Min(s.RightLanes, c); r++)
-                    laneStrips.Add(new(s.Arms + i, c - 1 - r, 2 * s.Arms + i, n - 1 - r, true, s.LaneSpec, 0));
+                for (int r = 0; r < c; r++)
+                    laneStrips.Add(new(s.Arms + i, c - 1 - r, 2 * s.Arms + i, n - 1 - Math.Min(r, n - 1), true, s.LaneSpec, 0));
                 strips.Add(new(s.Arms + i, 2 * s.Arms + i, laneStrips, FinishKind.FromSettings, null, NodeEnd.Forward, NodeEnd.Backward));
             }
 
@@ -275,7 +276,8 @@ namespace TranSimCS.Mode.JunctionGenerator {
             var v = Dir(rot + MathF.PI / 2);
             float l = s.Radius;
             float stub = s.StubLength;
-            float yUpper = s.UpperElevation;
+            //The two levels must clear each other, even if the user drags the upper level to zero
+            float yUpper = MathF.Max(6f, s.UpperElevation);
             int n = s.LeftLanes + s.RightLanes;
             var armLanes = MakeArmLanes(s.LaneSpec, s.LeftLanes, s.RightLanes, s.MedianWidth);
 
@@ -302,18 +304,41 @@ namespace TranSimCS.Mode.JunctionGenerator {
             strips.Add(TwoWayStrip(2, 6, FinishKind.FromSettings, s.LaneSpec, n));
 
             if (cloverleaf) {
-                //One-way loop strips: M1 → Cn and M2 → Cs, paired by right-edge rank
-                var loopAC = new List<PlannedLaneStrip>();
-                var loopBD = new List<PlannedLaneStrip>();
-                for (int r = 0; r < s.RightLanes; r++) {
-                    loopAC.Add(new(1, n - 1 - r, 6, n - 1 - r, true, s.LaneSpec, 0));
-                    loopBD.Add(new(2, n - 1 - r, 5, n - 1 - r, true, s.LaneSpec, 0));
+                //One-way loop ramps for the left turns, arcing through the two free quadrants:
+                //M1 (angle rot+180°) loops to Cn (angle rot+90°) via the rot+135° quadrant, M2 loops to Cs via rot-45°.
+                float rLoop = 0.6f * l;
+                float yMid = yUpper / 2;
+                var loopA = ArcNode(center, rot + MathF.PI * 3 / 4, rLoop, yMid, armLanes);
+                var loopB = ArcNode(center, rot - MathF.PI / 4, rLoop, yMid, armLanes);
+                int loopAIdx = nodes.Count;
+                nodes.Add(loopA);
+                int loopBIdx = nodes.Count;
+                nodes.Add(loopB);
+
+                var loopAOut = new List<PlannedLaneStrip>();
+                var loopAIn = new List<PlannedLaneStrip>();
+                var loopBOut = new List<PlannedLaneStrip>();
+                var loopBIn = new List<PlannedLaneStrip>();
+                for (int t = 0; t < Math.Min(s.LeftLanes, s.RightLanes); t++) {
+                    loopAOut.Add(new(1, n - 1 - t, loopAIdx, n - 1 - t, true, s.LaneSpec, 0));
+                    loopAIn.Add(new(loopAIdx, n - 1 - t, 6, n - 1 - t, true, s.LaneSpec, 0));
+                    loopBOut.Add(new(2, n - 1 - t, loopBIdx, n - 1 - t, true, s.LaneSpec, 0));
+                    loopBIn.Add(new(loopBIdx, n - 1 - t, 5, n - 1 - t, true, s.LaneSpec, 0));
                 }
-                strips.Add(new(1, 6, loopAC, FinishKind.Deck));
-                strips.Add(new(2, 5, loopBD, FinishKind.Deck));
+                strips.Add(new(1, loopAIdx, loopAOut, FinishKind.Deck));
+                strips.Add(new(loopAIdx, 6, loopAIn, FinishKind.Deck));
+                strips.Add(new(2, loopBIdx, loopBOut, FinishKind.Deck));
+                strips.Add(new(loopBIdx, 5, loopBIn, FinishKind.Deck));
             }
 
             return new JunctionPlan(nodes, strips, [], null, center);
+        }
+
+        /// <summary>A loop ramp node on a quarter arc: the tangent follows the arc in the direction of decreasing angle.</summary>
+        private static PlannedNode ArcNode(Vector3 center, float angle, float radius, float y, List<LaneNode> lanes) {
+            var pos = PlanePoint(center, angle, radius, y);
+            var tangent = new Vector3(-MathF.Cos(angle), 0, MathF.Sin(angle));
+            return new(pos, tangent, CloneLanes(lanes), y);
         }
     }
 }

@@ -43,8 +43,11 @@ namespace TranSimCS.Mode {
                 ImGui.DragFloat("Radius [m]", ref settings.Radius, 0.1f, 5f, 500f);
                 ImGui.DragFloat("Rotation [deg]", ref settings.RotationDeg, 1f, -180f, 180f);
                 ImGui.DragFloat("Stub length [m]", ref settings.StubLength, 0.5f, 5f, 500f);
+                ImGui.SliderInt("Arm lanes on the left", ref settings.LeftLanes, 1, 4);
+                ImGui.SliderInt("Arm lanes on the right", ref settings.RightLanes, 1, 4);
+                ImGui.DragFloat("Arm median [m]", ref settings.MedianWidth, 0.1f, 0f, 20f);
                 if (settings.Type is JunctionType.DiamondInterchange or JunctionType.CloverleafInterchange)
-                    ImGui.DragFloat("Upper level [m]", ref settings.UpperElevation, 0.5f, 0f, 100f);
+                    ImGui.DragFloat("Upper level [m]", ref settings.UpperElevation, 0.5f, 6f, 100f);
 
                 string[] lightModes = ["Auto", "Always", "Never"];
                 int lightMode = (int)settings.Lights;
@@ -67,6 +70,7 @@ namespace TranSimCS.Mode {
         }
 
         void IMode.Update(double dt) {
+            settings.LaneSpec = Menu.LaneSpec;
             var mousePos = GeometryUtils.IntersectRayPlane(Menu.MouseRay, Menu.snappingGrid.CreateSnappingPlane());
             if (Menu.SnappingEnabled) mousePos = Menu.snappingGrid.Snap(mousePos);
             status = $"{settings.LeftLanes}+{settings.RightLanes} lanes";

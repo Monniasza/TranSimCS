@@ -16,9 +16,9 @@ namespace TranSimCS.Mode.JunctionGenerator {
         /// <summary>Resolves a planned finish kind into a concrete finish, clamping depth so roads lying below are never covered.</summary>
         public static RoadFinish ResolveFinish(TSWorld world, FinishKind kind, RoadFinish userFinish, Vector3 center, float surfaceY, float elevation) {
             RoadFinish desired = kind switch {
-                FinishKind.Kerb => new RoadFinish(Surface.Concrete, MathF.PI / 2, 1.0f),
-                FinishKind.ElevatedWall => new RoadFinish(Surface.Concrete, MathF.PI / 2, MathF.Max(1.5f, elevation + 1.5f)),
-                FinishKind.Deck => new RoadFinish(Surface.Concrete, MathF.PI / 2, 0.6f),
+                FinishKind.Kerb => new RoadFinish(Surface.Concrete, 0.2f, 1.0f),
+                FinishKind.ElevatedWall => new RoadFinish(Surface.Concrete, 0.1f, MathF.Max(1.5f, elevation + 1.5f)),
+                FinishKind.Deck => new RoadFinish(Surface.Concrete, 0.15f, 0.8f),
                 _ => userFinish
             };
             float? obstacleY = HighestRoadBelow(world, center, surfaceY);

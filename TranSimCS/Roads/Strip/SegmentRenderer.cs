@@ -62,7 +62,8 @@ namespace TranSimCS.Roads.Strip {
             var finish = connection.Finish;
             var texture = finish.subsurface.GetTexture();
             var height = finish.depth;
-            var breadth = finish.depth * MathF.Tan(finish.angle);
+            //Tan of angles at or above 90 degrees is negative or infinite (float PI/2 overshoots), which would invert the range
+            var breadth = MathF.Max(0f, finish.depth * MathF.Tan(finish.angle));
 
             if (texture == null) return length;
             var bottomRange = new LaneRange(

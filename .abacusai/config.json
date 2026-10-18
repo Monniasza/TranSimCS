@@ -234,7 +234,13 @@
       "Bash(dotnet build TranSimCS\\TranSimCS.csproj -c Debug --nologo -v q 2>&1 | Select-String 'JunctionGenerator|ModeJunction' | Select-Object -First 10; Write-Output '---done---')",
       "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo -v q 2>&1 | Select-Object -Last 6)",
       "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo -v q --filter \"FullyQualifiedName~TestFacilityModuleCreationAndDefaults\" 2>&1 | Select-String -Pattern 'FAIL|Error Message|Stack|at TranSim' | Select-Object -First 12)",
-      "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo --filter \"FullyQualifiedName~TestFacilityModuleCreationAndDefaults\" 2>&1 | Select-Object -Skip 8 -First 20)"
+      "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo --filter \"FullyQualifiedName~TestFacilityModuleCreationAndDefaults\" 2>&1 | Select-Object -Skip 8 -First 20)",
+      "Bash(dotnet build TranSimCS\\TranSimCS.csproj -c Debug --nologo -v q 2>&1 | Select-String -Pattern 'error|Błędy|błędy' | Select-Object -First 10; Write-Output \"exit=$LASTEXITCODE\")",
+      "Bash(dotnet build TranSimCS\\TranSimCS.csproj -c Debug --nologo -v q 2>&1 | Select-String -Pattern 'error|Liczba b' | Select-Object -First 8; Write-Output \"exit=$LASTEXITCODE\")",
+      "Bash($tmp = Join-Path $env:TEMP 'tancheck'; if (-not (Test-Path $tmp)) { New-Item -ItemType Directory $tmp | Out-Null }; Set-Content -Path \"$tmp\\tancheck.csproj\" -Value '<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup></Project>'; Set-Content -Path \"$tmp\\Program.cs\" -Value 'Console.WriteLine(MathF.Tan(MathF.PI/2)); Console.WriteLine(MathF.Tan(MathF.PI/2f) > 0);'; dotnet run --project $tmp 2>&1 | Select-Object -Last 2)",
+      "Bash(dotnet run --project $env:TEMP\\tancheck 2>&1 | Select-String -Pattern 'error' | Select-Object -First 5)",
+      "Bash(Set-Content -Path \"$env:TEMP\\tancheck\\Program.cs\" -Value 'using System; Console.WriteLine(MathF.Tan(MathF.PI/2));'; dotnet run --project $env:TEMP\\tancheck 2>&1 | Select-Object -Last 1)",
+      "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo -v q 2>&1 | Select-Object -Last 2)"
     ]
   }
 }

@@ -321,7 +321,8 @@ namespace TranSimCS.Roads.Section {
             normal = normal.Normalized();
 
             var height = finish.depth;
-            var breadth = finish.depth * MathF.Tan(finish.angle);
+            //Tan of angles at or above 90 degrees is negative or infinite (float PI/2 overshoots), which would invert the offset
+            var breadth = MathF.Max(0f, finish.depth * MathF.Tan(finish.angle));
 
             var finishMesh = multimesh.GetOrCreateRenderBinForced(texture.Value);
 
