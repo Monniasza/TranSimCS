@@ -5,6 +5,7 @@ using ImGuiNET;
 using TranSimCS.Cars;
 using TranSimCS.Mode;
 using TranSimCS.Mode.NodeEditor;
+using TranSimCS.Render;
 using TranSimCS.Roads;
 using TranSimCS.Roads.Node;
 using TranSimCS.Roads.Strip;
@@ -113,6 +114,14 @@ namespace TranSimCS.SilkNet {
             if (IsStatsOpen) {
                 ImGui.Begin("Stats");
                 ImGui.Text(Stats.Format());
+
+                //Show GPU information
+                ImGui.SeparatorText("GPU information");
+
+                GpuInfo gpu = GpuInfoUtility.GetGpuInfo(OpenGL);
+
+                ImGui.Text(gpu.ToString());
+
                 ImGui.End();
             }
 
