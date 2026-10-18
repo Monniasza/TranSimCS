@@ -47,9 +47,10 @@ namespace TranSimCS.Mode.JunctionGenerator {
         FromSettings, StubEnd, Kerb, ElevatedWall, Deck
     }
 
-    /// <summary>A road strip between the two END nodes; the builder resolves which halves face each other unless forced.</summary>
+    /// <summary>A road strip between the two END nodes; the builder resolves which halves face each other unless forced.
+    /// Spline weights below 1 make the strip hug its chord instead of following the (shared) node tangents.</summary>
     public sealed record PlannedStrip(int NodeA, int NodeB, IReadOnlyList<PlannedLaneStrip> LaneStrips, FinishKind Finish,
-        int? StubNode = null, NodeEnd? ForcedEndA = null, NodeEnd? ForcedEndB = null);
+        int? StubNode = null, NodeEnd? ForcedEndA = null, NodeEnd? ForcedEndB = null, float StartWeight = 1f, float EndWeight = 1f);
 
     public sealed record PlannedSection(int[] Nodes, FinishKind Finish, NodeEnd?[]? Ends = null);
 
@@ -294,51 +295,65 @@ namespace TranSimCS.Mode.JunctionGenerator {
             };
 
             var strips = new List<PlannedStrip>();
-            strips.Add(TwoWayStrip(0, 1, FinishKind.StubEnd, s.LaneSpec, n, 0));
+            strips.Add(TwoWayStrip(0, 1, FinishKind.ElevatedWall, s.LaneSpec, n, 0));
             strips.Add(TwoWayStrip(1, 2, FinishKind.ElevatedWall, s.LaneSpec, n));
-            strips.Add(TwoWayStrip(2, 3, FinishKind.StubEnd, s.LaneSpec, n, 3));
+            strips.Add(TwoWayStrip(2, 3, FinishKind.ElevatedWall, s.LaneSpec, n, 3));
             strips.Add(TwoWayStrip(4, 5, FinishKind.FromSettings, s.LaneSpec, n));
             strips.Add(TwoWayStrip(5, 6, FinishKind.FromSettings, s.LaneSpec, n));
             strips.Add(TwoWayStrip(6, 7, FinishKind.FromSettings, s.LaneSpec, n));
-            strips.Add(TwoWayStrip(1, 5, FinishKind.FromSettings, s.LaneSpec, n));
-            strips.Add(TwoWayStrip(2, 6, FinishKind.FromSettings, s.LaneSpec, n));
+
+            //One-way diagonal ramps forming a diamond between the two levels. Node tangents are shared with
+            //the roads they attach to, so low spline weights keep every ramp hugging its own chord instead
+            //of sweeping along those roads and crossing the other ramps.
+            strips.Add(Ramp(1, 5));
+            strips.Add(Ramp(5, 2));
+            strips.Add(Ramp(2, 6));
+            strips.Add(Ramp(6, 1));
 
             if (cloverleaf) {
-                //One-way loop ramps for the left turns, arcing through the two free quadrants:
-                //M1 (angle rot+180°) loops to Cn (angle rot+90°) via the rot+135° quadrant, M2 loops to Cs via rot-45°.
-                float rLoop = 0.6f * l;
-                float yMid = yUpper / 2;
-                var loopA = ArcNode(center, rot + MathF.PI * 3 / 4, rLoop, yMid, armLanes);
-                var loopB = ArcNode(center, rot - MathF.PI / 4, rLoop, yMid, armLanes);
-                int loopAIdx = nodes.Count;
-                nodes.Add(loopA);
-                int loopBIdx = nodes.Count;
-                nodes.Add(loopB);
-
-                var loopAOut = new List<PlannedLaneStrip>();
-                var loopAIn = new List<PlannedLaneStrip>();
-                var loopBOut = new List<PlannedLaneStrip>();
-                var loopBIn = new List<PlannedLaneStrip>();
-                for (int t = 0; t < Math.Min(s.LeftLanes, s.RightLanes); t++) {
-                    loopAOut.Add(new(1, n - 1 - t, loopAIdx, n - 1 - t, true, s.LaneSpec, 0));
-                    loopAIn.Add(new(loopAIdx, n - 1 - t, 6, n - 1 - t, true, s.LaneSpec, 0));
-                    loopBOut.Add(new(2, n - 1 - t, loopBIdx, n - 1 - t, true, s.LaneSpec, 0));
-                    loopBIn.Add(new(loopBIdx, n - 1 - t, 5, n - 1 - t, true, s.LaneSpec, 0));
-                }
-                strips.Add(new(1, loopAIdx, loopAOut, FinishKind.Deck));
-                strips.Add(new(loopAIdx, 6, loopAIn, FinishKind.Deck));
-                strips.Add(new(2, loopBIdx, loopBOut, FinishKind.Deck));
-                strips.Add(new(loopBIdx, 5, loopBIn, FinishKind.Deck));
+                //Left turns get 270 degree loop ramps arcing around the free quadrant corners
+                AddLoop(2, 6, u);
+                AddLoop(1, 5, -u);
+                AddLoop(6, 1, v);
+                AddLoop(5, 2, -v);
             }
 
             return new JunctionPlan(nodes, strips, [], null, center);
+
+            PlannedStrip Ramp(int aIdx, int bIdx) {
+                var laneStrips = new List<PlannedLaneStrip>(n);
+                for (int k = 0; k < n; k++) laneStrips.Add(new(aIdx, k, bIdx, k, true, s.LaneSpec, 0));
+                return new(aIdx, bIdx, laneStrips, FinishKind.FromSettings, null, null, null, 0.15f, 0.15f);
+            }
+
+            void AddLoop(int aIdx, int bIdx, Vector3 a) {
+                var b = new Vector3(a.Z, 0, -a.X); //left of a, toward the destination arm
+                float rLoop = Math.Clamp(l, 30f, 90f);
+                var A = nodes[aIdx];
+                var B = nodes[bIdx];
+                var corner = center + (a + b) * rLoop;
+                var yMidA = A.Y + (B.Y - A.Y) / 3f;
+                var yMidB = A.Y + (B.Y - A.Y) * 2f / 3f;
+                int midAIdx = nodes.Count;
+                nodes.Add(new(Offset(corner, a, rLoop, yMidA), b, CloneLanes(armLanes), yMidA));
+                int midBIdx = nodes.Count;
+                nodes.Add(new(Offset(corner, b, rLoop, yMidB), -a, CloneLanes(armLanes), yMidB));
+
+                var lanesAB = new List<PlannedLaneStrip>(n);
+                var lanesMM = new List<PlannedLaneStrip>(n);
+                var lanesBB = new List<PlannedLaneStrip>(n);
+                for (int k = 0; k < n; k++) {
+                    lanesAB.Add(new(aIdx, k, midAIdx, k, true, s.LaneSpec, 0));
+                    lanesMM.Add(new(midAIdx, k, midBIdx, k, true, s.LaneSpec, 0));
+                    lanesBB.Add(new(midBIdx, k, bIdx, k, true, s.LaneSpec, 0));
+                }
+                strips.Add(new(aIdx, midAIdx, lanesAB, FinishKind.Deck, null, null, null, 0.15f, 1f));
+                strips.Add(new(midAIdx, midBIdx, lanesMM, FinishKind.Deck));
+                strips.Add(new(midBIdx, bIdx, lanesBB, FinishKind.Deck, null, null, null, 1f, 0.15f));
+            }
         }
 
-        /// <summary>A loop ramp node on a quarter arc: the tangent follows the arc in the direction of decreasing angle.</summary>
-        private static PlannedNode ArcNode(Vector3 center, float angle, float radius, float y, List<LaneNode> lanes) {
-            var pos = PlanePoint(center, angle, radius, y);
-            var tangent = new Vector3(-MathF.Cos(angle), 0, MathF.Sin(angle));
-            return new(pos, tangent, CloneLanes(lanes), y);
-        }
+        private static Vector3 Offset(Vector3 origin, Vector3 dir, float distance, float y)
+            => new(origin.X + dir.X * distance, y, origin.Z + dir.Z * distance);
     }
 }

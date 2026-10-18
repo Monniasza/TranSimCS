@@ -240,7 +240,13 @@
       "Bash($tmp = Join-Path $env:TEMP 'tancheck'; if (-not (Test-Path $tmp)) { New-Item -ItemType Directory $tmp | Out-Null }; Set-Content -Path \"$tmp\\tancheck.csproj\" -Value '<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup></Project>'; Set-Content -Path \"$tmp\\Program.cs\" -Value 'Console.WriteLine(MathF.Tan(MathF.PI/2)); Console.WriteLine(MathF.Tan(MathF.PI/2f) > 0);'; dotnet run --project $tmp 2>&1 | Select-Object -Last 2)",
       "Bash(dotnet run --project $env:TEMP\\tancheck 2>&1 | Select-String -Pattern 'error' | Select-Object -First 5)",
       "Bash(Set-Content -Path \"$env:TEMP\\tancheck\\Program.cs\" -Value 'using System; Console.WriteLine(MathF.Tan(MathF.PI/2));'; dotnet run --project $env:TEMP\\tancheck 2>&1 | Select-Object -Last 1)",
-      "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo -v q 2>&1 | Select-Object -Last 2)"
+      "Bash(dotnet test TranSimCSTests\\TranSimCSTests.csproj -c Debug --nologo -v q 2>&1 | Select-Object -Last 2)",
+      "Bash(dotnet build TranSimCS\\TranSimCS.csproj -c Debug --nologo -v q 2>&1 | Select-String -Pattern 'error|Liczba b' | Select-Object -First 8; Write-Output \"exit=$LASTEXITCODE\")",
+      "Bash($scratch = Join-Path $env:TEMP 'jcheck'; if (-not (Test-Path $scratch)) { New-Item -ItemType Directory $scratch | Out-Null }\n$dll = 'C:\\Users\\Oskar\\SynologyDrive\\Programowanie\\TranSimCS\\TranSimCS\\bin\\Debug\\net8.0\\TranSimCS.dll'\nSet-Content -Path \"$scratch\\jcheck.csproj\" -Value \"<Project Sdk=`\"Microsoft.NET.Sdk`\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup><ItemGroup><Reference Include=`\"TranSimCS`\"><HintPath>$dll</HintPath></Reference></ItemGroup></Project>\")",
+      "Bash(dotnet run --project $env:TEMP\\jcheck 2>&1 | Select-Object -Last 12)",
+      "Bash($dll = 'C:\\Users\\Oskar\\SynologyDrive\\Programowanie\\TranSimCS\\TranSimCS\\bin\\Debug\\TranSimCS.dll'\nSet-Content -Path \"$env:TEMP\\jcheck\\jcheck.csproj\" -Value \"<Project Sdk=`\"Microsoft.NET.Sdk`\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup><ItemGroup><Reference Include=`\"TranSimCS`\"><HintPath>$dll</HintPath></Reference></ItemGroup></Project>\"\ndotnet run --project $env:TEMP\\jcheck 2>&1 | Select-Object -Last 10)",
+      "Bash((Get-Content \"$env:TEMP\\jcheck\\jcheck.csproj\") -replace '<Nullable>enable</Nullable>', '<Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>' | Set-Content \"$env:TEMP\\jcheck\\jcheck.csproj\"\ndotnet run --project $env:TEMP\\jcheck 2>&1 | Select-Object -Last 10)",
+      "Bash(dotnet run --project $env:TEMP\\jcheck 2>&1 | Select-Object -Last 8)"
     ]
   }
 }

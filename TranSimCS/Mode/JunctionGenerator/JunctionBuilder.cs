@@ -17,7 +17,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
         public static RoadFinish ResolveFinish(TSWorld world, FinishKind kind, RoadFinish userFinish, Vector3 center, float surfaceY, float elevation) {
             RoadFinish desired = kind switch {
                 FinishKind.Kerb => new RoadFinish(Surface.Concrete, 0.2f, 1.0f),
-                FinishKind.ElevatedWall => new RoadFinish(Surface.Concrete, 0.1f, MathF.Max(1.5f, elevation + 1.5f)),
+                FinishKind.ElevatedWall => new RoadFinish(Surface.Concrete, 0.1f, MathF.Max(0.5f, elevation + 0.3f)),
                 FinishKind.Deck => new RoadFinish(Surface.Concrete, 0.15f, 0.8f),
                 _ => userFinish
             };
@@ -93,6 +93,8 @@ namespace TranSimCS.Mode.JunctionGenerator {
 
                 var surface = MathF.Max(plan.Nodes[strip.NodeA].Y, plan.Nodes[strip.NodeB].Y);
                 var normalRoad = world.GetOrMakeRoadStrip(halfA, halfB);
+                if (strip.StartWeight != 1f) normalRoad.SplineWeightStart = strip.StartWeight;
+                if (strip.EndWeight != 1f) normalRoad.SplineWeightEnd = strip.EndWeight;
                 normalRoad.Finish = ResolveFinish(world, strip.Finish, menu.RoadFinish,
                     (nodeA.CenterPosition + nodeB.CenterPosition) / 2, surface, MathF.Max(0f, surface));
                 AddLaneStrips(normalRoad, nodeA, halfA.End, nodeB, halfB.End, strip);
