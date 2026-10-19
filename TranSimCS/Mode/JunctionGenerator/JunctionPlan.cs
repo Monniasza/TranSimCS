@@ -254,7 +254,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
                 var laneStrips = new List<PlannedLaneStrip>();
                 for (int r = 0; r < n; r++)
                     laneStrips.Add(new(2 * s.Arms + i, n - 1 - r, i, c - 1 - Math.Min(r, c - 1), true, s.LaneSpec, LaneFlags.Yield));
-                strips.Add(new(2 * s.Arms + i, i, laneStrips, FinishKind.FromSettings, null, NodeEnd.Backward, NodeEnd.Backward));
+                strips.Add(new(2 * s.Arms + i, i, laneStrips, FinishKind.FromSettings, null, NodeEnd.Backward, NodeEnd.Forward));
             }
 
             //Exit branch: R_out(i) → fork_i, one-way. Exiting traffic comes from the outermost ring lanes.
@@ -262,13 +262,12 @@ namespace TranSimCS.Mode.JunctionGenerator {
                 var laneStrips = new List<PlannedLaneStrip>();
                 for (int r = 0; r < c; r++)
                     laneStrips.Add(new(s.Arms + i, c - 1 - r, 2 * s.Arms + i, n - 1 - Math.Min(r, n - 1), true, s.LaneSpec, 0));
-                strips.Add(new(s.Arms + i, 2 * s.Arms + i, laneStrips, FinishKind.FromSettings, null, NodeEnd.Forward, NodeEnd.Backward));
+                strips.Add(new(s.Arms + i, 2 * s.Arms + i, laneStrips, FinishKind.FromSettings, null, NodeEnd.Backward, NodeEnd.Backward));
             }
 
-            var sections = new List<PlannedSection>(s.Arms);
-            for (int i = 0; i < s.Arms; i++)
-                sections.Add(new([i, s.Arms + i, 2 * s.Arms + i], FinishKind.Kerb, [NodeEnd.Forward, NodeEnd.Backward, NodeEnd.Backward]));
-            return new JunctionPlan(nodes, strips, sections, null, center);
+            //No sections: the mouth arcs above render as ordinary strips, keeping the ring continuous.
+            //Node junction asphalt is not generated, but that is far less broken than gaps in the ring.
+            return new JunctionPlan(nodes, strips, [], null, center);
         }
 
         private static JunctionPlan? PlanInterchange(JunctionSettings s, Vector3 center, bool cloverleaf) {
@@ -302,20 +301,25 @@ namespace TranSimCS.Mode.JunctionGenerator {
             strips.Add(TwoWayStrip(5, 6, FinishKind.FromSettings, s.LaneSpec, n));
             strips.Add(TwoWayStrip(6, 7, FinishKind.FromSettings, s.LaneSpec, n));
 
-            //One-way diagonal ramps forming a diamond between the two levels. Node tangents are shared with
-            //the roads they attach to, so low spline weights keep every ramp hugging its own chord instead
-            //of sweeping along those roads and crossing the other ramps.
-            strips.Add(Ramp(1, 5));
-            strips.Add(Ramp(5, 2));
-            strips.Add(Ramp(2, 6));
-            strips.Add(Ramp(6, 1));
-
-            if (cloverleaf) {
-                //Left turns get 270 degree loop ramps arcing around the free quadrant corners
-                AddLoop(2, 6, u);
-                AddLoop(1, 5, -u);
-                AddLoop(6, 1, v);
-                AddLoop(5, 2, -v);
+            //Diamond: four one-way diagonal ramps (the left turns cross at the ramp terminals). Node tangents
+            //are shared with the roads they attach to, so low spline weights keep every ramp hugging its own
+            //chord instead of sweeping along those roads and crossing the other ramps.
+            if (!cloverleaf) {
+                strips.Add(Ramp(1, 5));
+                strips.Add(Ramp(5, 2));
+                strips.Add(Ramp(2, 6));
+                strips.Add(Ramp(6, 1));
+            } else {
+                //Cloverleaf: left turns get 270 degree loop ramps circling the quadrant corners,
+                //right turns get gentle outer quarter ramps; the straight diagonals would duplicate the loops.
+                OuterRamp(2, 5, u, -v);
+                OuterRamp(5, 1, -v, -u);
+                OuterRamp(1, 6, -u, v);
+                OuterRamp(6, 2, v, u);
+                AddLoop(2, 6, u, v);
+                AddLoop(1, 5, -u, -v);
+                AddLoop(6, 1, v, -u);
+                AddLoop(5, 2, -v, u);
             }
 
             return new JunctionPlan(nodes, strips, [], null, center);
@@ -326,12 +330,29 @@ namespace TranSimCS.Mode.JunctionGenerator {
                 return new(aIdx, bIdx, laneStrips, FinishKind.FromSettings, null, null, null, 0.15f, 0.15f);
             }
 
-            void AddLoop(int aIdx, int bIdx, Vector3 a) {
-                var b = new Vector3(a.Z, 0, -a.X); //left of a, toward the destination arm
-                float rLoop = Math.Clamp(l, 30f, 90f);
+            void OuterRamp(int aIdx, int bIdx, Vector3 a, Vector3 b) {
                 var A = nodes[aIdx];
                 var B = nodes[bIdx];
-                var corner = center + (a + b) * rLoop;
+                float yMid = (A.Y + B.Y) / 2;
+                var chord = Vector3.Normalize(b - a);
+                int midIdx = nodes.Count;
+                nodes.Add(new(Offset(center, a + b, 0.8f * l, yMid), chord, CloneLanes(armLanes), yMid));
+
+                var lanesOut = new List<PlannedLaneStrip>(n);
+                var lanesIn = new List<PlannedLaneStrip>(n);
+                for (int k = 0; k < n; k++) {
+                    lanesOut.Add(new(aIdx, k, midIdx, k, true, s.LaneSpec, 0));
+                    lanesIn.Add(new(midIdx, k, bIdx, k, true, s.LaneSpec, 0));
+                }
+                strips.Add(new(aIdx, midIdx, lanesOut, FinishKind.FromSettings, null, null, null, 0.25f, 1f));
+                strips.Add(new(midIdx, bIdx, lanesIn, FinishKind.FromSettings, null, null, null, 1f, 0.25f));
+            }
+
+            void AddLoop(int aIdx, int bIdx, Vector3 a, Vector3 b) {
+                float rLoop = l;
+                var A = nodes[aIdx];
+                var B = nodes[bIdx];
+                var corner = Offset(center, a + b, rLoop, 0);
                 var yMidA = A.Y + (B.Y - A.Y) / 3f;
                 var yMidB = A.Y + (B.Y - A.Y) * 2f / 3f;
                 int midAIdx = nodes.Count;

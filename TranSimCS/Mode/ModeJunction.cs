@@ -107,7 +107,7 @@ namespace TranSimCS.Mode {
                     centerPlacementY = mousePos.Y;
                 }
             } else if (preview != null) {
-                JunctionBuilder.Build(Menu, preview);
+                JunctionBuilder.Build(Menu.World, Menu.RoadFinish, preview);
                 center = null;
                 preview = null;
             }

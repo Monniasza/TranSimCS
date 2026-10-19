@@ -47,8 +47,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
             return best;
         }
 
-        public static void Build(GameWindow menu, JunctionPlan plan) {
-            var world = menu.World;
+        public static void Build(TSWorld world, RoadFinish userFinish, JunctionPlan plan) {
             if (world == null) return;
 
             //Pass 1: create the road nodes
@@ -83,7 +82,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
                         var road = world.GetOrMakeRoadStrip(attach, armHalf);
                         var armY = plan.Nodes[stubIdx == strip.NodeA ? strip.NodeB : strip.NodeA].Y;
                         var surfaceY = MathF.Max(armY, attach.RoadNode.CenterPosition.Y);
-                        road.Finish = ResolveFinish(world, strip.Finish, menu.RoadFinish,
+                        road.Finish = ResolveFinish(world, strip.Finish, userFinish,
                             (attach.RoadNode.CenterPosition + armHalf.RoadNode.CenterPosition) / 2, surfaceY, MathF.Max(0f, surfaceY));
                         AddLaneStrips(road, attach.RoadNode, attach.End, armHalf.RoadNode, armHalf.End, strip);
                         world.Nodes.data.Remove(nodes[stubIdx]);
@@ -95,7 +94,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
                 var normalRoad = world.GetOrMakeRoadStrip(halfA, halfB);
                 if (strip.StartWeight != 1f) normalRoad.SplineWeightStart = strip.StartWeight;
                 if (strip.EndWeight != 1f) normalRoad.SplineWeightEnd = strip.EndWeight;
-                normalRoad.Finish = ResolveFinish(world, strip.Finish, menu.RoadFinish,
+                normalRoad.Finish = ResolveFinish(world, strip.Finish, userFinish,
                     (nodeA.CenterPosition + nodeB.CenterPosition) / 2, surface, MathF.Max(0f, surface));
                 AddLaneStrips(normalRoad, nodeA, halfA.End, nodeB, halfB.End, strip);
             }
@@ -109,7 +108,7 @@ namespace TranSimCS.Mode.JunctionGenerator {
                     half.ConnectedSection.Value = roadSection;
                 }
                 world.RoadSections.data.Add(roadSection);
-                roadSection.Finish = ResolveFinish(world, section.Finish, menu.RoadFinish, plan.Center, 0, 0);
+                roadSection.Finish = ResolveFinish(world, section.Finish, userFinish, plan.Center, 0, 0);
                 builtSections.Add(roadSection);
             }
 
