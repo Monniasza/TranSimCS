@@ -271,7 +271,9 @@ namespace TranSimCS.Roads.Strip {
             return pts.Select(pt => RetransformOne(frame, pt, z));
         }
         public static Vector3 RetransformOne(OrthodistantBasis frame, PointD vector, float z = 0){
+            Debug.Print($"Retransforming point {vector.x}, {vector.y} with z={z}");
             var offsetVector = new Vector3((float)vector.x, z, 0);
+            frame.StartEndPosition = new Vector2(0, 0);
             return frame.SamplePosition((float)vector.y, offsetVector, offsetVector);
         }
 
