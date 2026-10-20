@@ -63,10 +63,18 @@ namespace TranSimCS.Spline {
         public Vector3 SamplePosition(float t, Vector3 offsetStart, Vector3 offsetEnd) {
             var startPosition = offsetStart + Vector3.UnitX * StartEndPosition.X;
             var endPosition = offsetEnd + Vector3.UnitX * StartEndPosition.Y;
-            var smoothstepOffset = t.SmoothStep(startPosition, endPosition);
+            var smoothstepOffset = WidthOffset(t, startPosition, endPosition);
             var orthonormalSample = new OrthonormalBasis(ReferenceSpline, NormalSpline).Sample(t);
             return orthonormalSample.Transform(smoothstepOffset);
         }
+
+        /// <summary>
+        /// The lateral offset applied at parameter <paramref name="t"/> when the strip's lateral offset blends from
+        /// <paramref name="startOffset"/> to <paramref name="endOffset"/>. This is the exact offset
+        /// <see cref="SamplePosition(float, Vector3, Vector3)"/> uses, so anything that must line up with a sampled
+        /// strip edge (e.g. the lane islands) has to interpolate its width with this instead of a plain lerp.
+        /// </summary>
+        public static Vector3 WidthOffset(float t, Vector3 startOffset, Vector3 endOffset) => t.SmoothStep(startOffset, endOffset);
 
         public Vector3 UnTransform(Vector3 position, float minT = 0, float maxT = 1, int depth = 24, float tolerance = 1e-3f) {
             Vector3 pO = Vector3.Zero, vX = Vector3.Zero, vY = Vector3.Zero;

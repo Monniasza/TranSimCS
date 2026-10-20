@@ -157,16 +157,20 @@ namespace TranSimCS.Roads.Strip {
                 var pos1R = widened.startRange.Max;
                 var pos2L = -widened.endRange.Max;
                 var pos2R = -widened.endRange.Min;
+                //The polygon lives in the road's (offset, t) parameter space, where the lateral offset is the same
+                //smoothstep blend of the start and end offsets that SamplePosition applies. A plain lerp would only
+                //agree with the rendered lane edges on straight roads; on curved strips it drifts, so the islands
+                //would poke out past the asphalt. Interpolate the width with the same function instead.
                 int numberOfPoints = Settings.RoadAccuracy;
                 var path = new PathD();
                 for(int i = 0; i < numberOfPoints; i++) {
                     var t = (float)i / (numberOfPoints-1);
-                    path.Add(new(GeometryUtils.SmoothStep(t, pos1R, pos2R), t * length));
+                    path.Add(new(t.SmoothStep(pos1R, pos2R), t * length));
                 }
                 for (int i = 0; i < numberOfPoints; i++) {
                     var t = (float)i / (numberOfPoints - 1);
                     t = 1 - t;
-                    path.Add(new(GeometryUtils.SmoothStep(t, pos1L, pos2L), t * length));
+                    path.Add(new(t.SmoothStep(pos1L, pos2L), t * length));
                 }
                 var polygon = new Polygon(path, FillRule.EvenOdd);
                 polygons.Add(polygon);
@@ -180,8 +184,9 @@ namespace TranSimCS.Roads.Strip {
             var islandsPoly = globalPolygon.SubtractMore(lanePolygons);
 
             //Back-transform the paths
-            foreach (var path in islandsPoly.path)
-                DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path, 0.1f, length);
+            //foreach (var path in islandsPoly.path)
+            foreach (var path in lanePolygons)
+                DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path.path[0], 0.1f, length);
         }
 
         public static PathD FlattenPath(IEnumerable<Vector3> points) => new PathD(points.Select(v => new PointD(v.X, v.Z)));
