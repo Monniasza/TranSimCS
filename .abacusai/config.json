@@ -227,7 +227,11 @@
       "Bash(ls *)",
       "Bash(echo *)",
       "Bash(sed -n 1,60p TranSimCS/Geometry/Triangulate2D.cs)",
-      "Bash(sed -i 's/typeof(TranSimCS.Program)/typeof(global::Program)/' Program.cs)"
+      "Bash(sed -i 's/typeof(TranSimCS.Program)/typeof(global::Program)/' Program.cs)",
+      "Bash(sed -n '/public Vector3\\[\\] GenerateSplineHalfNode/,/^        }/p')",
+      "Bash(diff *)",
+      "Bash(sed -n '154,190p' TranSimCS/Roads/Strip/SegmentRenderer.cs)",
+      "Bash(git grep *)"
     ]
   }
 }

@@ -158,21 +158,30 @@ namespace TranSimCS.Roads.Strip {
                 var pos1R = widened.startRange.Max;
                 var pos2L = -widened.endRange.Max;
                 var pos2R = -widened.endRange.Min;
+                Debug.WriteLine($"Generating polygon for lane range: {pos1L}, {pos1R} -> {pos2L}, {pos2R}");
                 //The polygon lives in the road's (offset, t) parameter space, where the lateral offset is the same
                 //smoothstep blend of the start and end offsets that SamplePosition applies. A plain lerp would only
                 //agree with the rendered lane edges on straight roads; on curved strips it drifts, so the islands
                 //would poke out past the asphalt. Interpolate the width with the same function instead.
+                //The islands are built against the road's centre line (the zero spline), so the offsets are measured
+                //from the middle of the road rather than from one of its edges. The end range is negated because the
+                //end node faces the opposite way, so the two ends sit on opposite sides of zero and interpolating
+                //them directly would sweep across the whole road width instead of tracing one edge.
+                var leftStart = pos1L;
+                var leftEnd = pos2L;
+                var rightStart = pos1R;
+                var rightEnd = pos2R;
                 int numberOfPoints = Settings.RoadAccuracy;
                 var path = new PathD();
                 for(int i = 0; i < numberOfPoints; i++) {
                     var t = (float)i / (numberOfPoints-1);
-                    var p = new PointD(t.SmoothStep(pos1R, pos2R), t * length);
+                    var p = new PointD(t.SmoothStep(rightStart, rightEnd), t * length);
                     path.Add(p);
                 }
                 for (int i = 0; i < numberOfPoints; i++) {
                     var t = (float)i / (numberOfPoints - 1);
                     t = 1 - t;
-                    var p = new PointD(t.SmoothStep(pos1L, pos2L), t * length);
+                    var p = new PointD(t.SmoothStep(leftStart, leftEnd), t * length);
                     path.Add(p);
                 }
                 var polygon = new Polygon(path, FillRule.EvenOdd);
@@ -273,8 +282,11 @@ namespace TranSimCS.Roads.Strip {
         public static Vector3 RetransformOne(OrthodistantBasis frame, PointD vector, float z = 0){
             Debug.Print($"Retransforming point {vector.x}, {vector.y} with z={z}");
             var offsetVector = new Vector3((float)vector.x, z, 0);
-            frame.StartEndPosition = new Vector2(0, 0);
-            return frame.SamplePosition((float)vector.y, offsetVector, offsetVector);
+            //The island polygons are built against the road's centre line (the zero spline), so their x is an offset
+            //from the middle of the road. SamplePosition adds the frame's StartEndPosition to the offset, which would
+            //shift the islands to the road's edge; use the centre-line frame so the offset is applied as-is.
+            var centerFrame = new OrthodistantBasis(frame.ReferenceSpline, frame.NormalSpline);
+            return centerFrame.SamplePosition((float)vector.y, offsetVector, offsetVector);
         }
 
         public static void GenerateEndCap(Vector3 ul, Vector3 ur, Vector3 dr, Vector3 dl, float width, float height, float expand, Mesh mesh) {
