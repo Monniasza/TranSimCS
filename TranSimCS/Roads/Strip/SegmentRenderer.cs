@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using Clipper2Lib;
@@ -165,16 +166,20 @@ namespace TranSimCS.Roads.Strip {
                 var path = new PathD();
                 for(int i = 0; i < numberOfPoints; i++) {
                     var t = (float)i / (numberOfPoints-1);
-                    path.Add(new(t.SmoothStep(pos1R, pos2R), t * length));
+                    var p = new PointD(t.SmoothStep(pos1R, pos2R), t * length);
+                    path.Add(p);
                 }
                 for (int i = 0; i < numberOfPoints; i++) {
                     var t = (float)i / (numberOfPoints - 1);
                     t = 1 - t;
-                    path.Add(new(t.SmoothStep(pos1L, pos2L), t * length));
+                    var p = new PointD(t.SmoothStep(pos1L, pos2L), t * length);
+                    path.Add(p);
                 }
                 var polygon = new Polygon(path, FillRule.EvenOdd);
                 polygons.Add(polygon);
             }
+
+            ValidateGeneratedPolygons(fstag, polygons);
 
             //Create the global polygon
             var globalPolygon = polygons[0];
@@ -183,10 +188,37 @@ namespace TranSimCS.Roads.Strip {
             //Perform the separation logic
             var islandsPoly = globalPolygon.SubtractMore(lanePolygons);
 
+            ValidateGeneratedPolygons(fstag, [islandsPoly]);
+
             //Back-transform the paths
             //foreach (var path in islandsPoly.path)
-            foreach (var path in lanePolygons)
-                DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path.path[0], 0.1f, length);
+            //DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path, 0.1f, length);
+            //foreach (var path in lanePolygons)
+            //    DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path.path[0], 0.1f, length);
+            DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, globalPolygon.path[0], 0.1f, length);
+
+        }
+
+        [Conditional("DEBUG")]
+        private static void ValidateGeneratedPolygons(DualRange bounds, List<Polygon> polygons) {
+            var min = float.Min(bounds.startRange.Min, -bounds.endRange.Max);
+            var max = float.Max(bounds.startRange.Max, -bounds.endRange.Min);
+
+            for (int i = 0; i < polygons.Count; i++) {
+                var polygon = polygons[i];
+                if (polygon.path.Count == 0) {
+                    Debug.Print($"Polygon {i} has no paths.");
+                    continue;
+                }
+                foreach (var path in polygon.path) {
+                    if (path.Count < 3) {
+                        Debug.Print($"Polygon {i} has a path with less than 3 points.");
+                    }
+                    if(path.Any(p => p.x < min || p.x > max)) {
+                        Debug.Print($"Polygon {i} has a point outside the expected range [{min}, {max}].");
+                    }
+                }
+            }
         }
 
         public static PathD FlattenPath(IEnumerable<Vector3> points) => new PathD(points.Select(v => new PointD(v.X, v.Z)));
