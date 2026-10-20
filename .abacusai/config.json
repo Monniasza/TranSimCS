@@ -231,7 +231,16 @@
       "Bash(sed -n '/public Vector3\\[\\] GenerateSplineHalfNode/,/^        }/p')",
       "Bash(diff *)",
       "Bash(sed -n '154,190p' TranSimCS/Roads/Strip/SegmentRenderer.cs)",
-      "Bash(git grep *)"
+      "Bash(git grep *)",
+      "Bash(sed -n '25,70p')",
+      "Bash(sed -n '140,195p')",
+      "Bash(sed -n '95,115p')",
+      "Bash(sed -n '25,45p')",
+      "Bash(sed -n '18,30p')",
+      "Bash(sed -n '60,100p')",
+      "Bash(sed -n '1,60p')",
+      "Bash(git log *)",
+      "Bash(sed -n 30,70p TranSimCS/Roads/Strip/LaneStrip.cs)"
     ]
   }
 }

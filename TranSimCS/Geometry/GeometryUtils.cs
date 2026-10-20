@@ -22,7 +22,7 @@ namespace TranSimCS.Geometry{
         }
         public static float SmoothStep(float x) => x * x * (3 - 2 * x);
 
-        public static float SmoothStep(this float x, float a, float b) => float.Lerp(SmoothStep(x), a, b);
+        public static float SmoothStep(this float x, float a, float b) => float.Lerp(a, b, SmoothStep(x));
 
         public static Vector3 SmoothStep(this float x, Vector3 a, Vector3 b) => Vector3.Lerp(a, b, SmoothStep(x));
 
