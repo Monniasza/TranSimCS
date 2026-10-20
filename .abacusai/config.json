@@ -240,7 +240,9 @@
       "Bash(sed -n '60,100p')",
       "Bash(sed -n '1,60p')",
       "Bash(git log *)",
-      "Bash(sed -n 30,70p TranSimCS/Roads/Strip/LaneStrip.cs)"
+      "Bash(sed -n 30,70p TranSimCS/Roads/Strip/LaneStrip.cs)",
+      "Bash(git --no-pager diff *)",
+      "Bash(git --no-pager log *)"
     ]
   }
 }

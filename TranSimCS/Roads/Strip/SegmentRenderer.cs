@@ -158,7 +158,6 @@ namespace TranSimCS.Roads.Strip {
                 var pos1R = widened.startRange.Max;
                 var pos2L = -widened.endRange.Max;
                 var pos2R = -widened.endRange.Min;
-                Debug.WriteLine($"Generating polygon for lane range: {pos1L}, {pos1R} -> {pos2L}, {pos2R}");
                 //The polygon lives in the road's (offset, t) parameter space, where the lateral offset is the same
                 //smoothstep blend of the start and end offsets that SamplePosition applies. A plain lerp would only
                 //agree with the rendered lane edges on straight roads; on curved strips it drifts, so the islands
@@ -200,12 +199,8 @@ namespace TranSimCS.Roads.Strip {
             ValidateGeneratedPolygons(fstag, [islandsPoly]);
 
             //Back-transform the paths
-            //foreach (var path in islandsPoly.path)
-            //DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path, 0.1f, length);
-            //foreach (var path in lanePolygons)
-            //    DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path.path[0], 0.1f, length);
-            DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, globalPolygon.path[0], 0.1f, length);
-
+            foreach (var path in islandsPoly.path)
+                DrawIsland(Surface.Grass, Surface.Concrete, renderHelper, splineFrame, path, 0.1f, length);
         }
 
         [Conditional("DEBUG")]
@@ -280,7 +275,6 @@ namespace TranSimCS.Roads.Strip {
             return pts.Select(pt => RetransformOne(frame, pt, z));
         }
         public static Vector3 RetransformOne(OrthodistantBasis frame, PointD vector, float z = 0){
-            Debug.Print($"Retransforming point {vector.x}, {vector.y} with z={z}");
             var offsetVector = new Vector3((float)vector.x, z, 0);
             //The island polygons are built against the road's centre line (the zero spline), so their x is an offset
             //from the middle of the road. SamplePosition adds the frame's StartEndPosition to the offset, which would
