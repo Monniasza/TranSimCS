@@ -279,8 +279,7 @@ namespace TranSimCS.Roads.Strip {
             //The island polygons are built against the road's centre line (the zero spline), so their x is an offset
             //from the middle of the road. SamplePosition adds the frame's StartEndPosition to the offset, which would
             //shift the islands to the road's edge; use the centre-line frame so the offset is applied as-is.
-            var centerFrame = new OrthodistantBasis(frame.ReferenceSpline, frame.NormalSpline);
-            return centerFrame.SamplePosition((float)vector.y, offsetVector, offsetVector);
+            return frame.SamplePosition((float)vector.y, offsetVector, offsetVector);
         }
 
         public static void GenerateEndCap(Vector3 ul, Vector3 ur, Vector3 dr, Vector3 dl, float width, float height, float expand, Mesh mesh) {
