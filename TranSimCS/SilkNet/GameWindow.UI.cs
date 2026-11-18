@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Numerics;
 using ImGuiNET;
@@ -25,6 +26,11 @@ namespace TranSimCS.SilkNet {
                 if (ImGui.MenuItem("Save")) {
                     CurrentlyOpenModal = SaveModal;
                     Reload();
+                }
+                if (ImGui.MenuItem("Quick save")) QuickSaveWorld();
+                if (ImGui.MenuItem("Rename world")) {
+                    RenameTitle = SaveTitle;
+                    CurrentlyOpenModal = RenameModal;
                 }
                 if (ImGui.MenuItem("New world")) {
                     SaveGuard(() => World = new TSWorld());
@@ -104,6 +110,9 @@ namespace TranSimCS.SilkNet {
             DrawCompass(camera.Azimuth);
 
             ImGui.EndMainMenuBar();
+
+            if (CurrentlyOpenModal == null && !ImGui.GetIO().WantTextInput && ImGui.GetIO().KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.S))
+                QuickSaveWorld();
 
             CurrentlyOpenModal?.Invoke();
 
@@ -297,6 +306,57 @@ namespace TranSimCS.SilkNet {
             }
             
         }
+        private void RenameModal() {
+            if (DearUI.Modal("Rename world file")) {
+                if (!File.Exists(Path.Combine(Program.SaveRoot, SaveTitle)))
+                    ImGui.TextWrapped("This world has not been saved yet; renaming will change its file name for the next save.");
+                bool confirmed = ImGui.InputText("File name", ref RenameTitle, 99, ImGuiInputTextFlags.EnterReturnsTrue);
+                ImGui.SameLine();
+                if (confirmed | ImGui.Button("Rename")) {
+                    RenameTitle = RenameTitle.Trim();
+                    if (string.IsNullOrWhiteSpace(RenameTitle)) {
+                        ShowRenameError("The file name cannot be empty.");
+                    } else if (RenameTitle.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) {
+                        ShowRenameError("The file name contains invalid characters (like \\ / : * ? \" < > |).");
+                    } else {
+                        if (!RenameTitle.EndsWith(SaveFileExtension, StringComparison.OrdinalIgnoreCase))
+                            RenameTitle += SaveFileExtension;
+                        var oldPath = Path.Combine(Program.SaveRoot, SaveTitle);
+                        var newPath = Path.Combine(Program.SaveRoot, RenameTitle);
+                        if (string.Equals(SaveTitle, RenameTitle, StringComparison.OrdinalIgnoreCase)) {
+                            CurrentlyOpenModal = null;
+                        } else if (File.Exists(newPath)) {
+                            ShowRenameError("A world with that file name already exists.");
+                        } else {
+                            try {
+                                if (File.Exists(oldPath)) File.Move(oldPath, newPath);
+                                SaveTitle = RenameTitle;
+                                Reload();
+                                CurrentlyOpenModal = null;
+                            } catch (Exception e) {
+                                Message error = Message.ErrorMessage("Failed to rename the world file", e, this);
+                                CurrentlyOpenModal = error.ShowMessage;
+                                log.Error(e);
+                            }
+                        }
+                    }
+                }
+                ImGui.SameLine();
+                if (ImGui.Button("Close")) CurrentlyOpenModal = null;
+                DearUI.EndModal();
+            }
+        }
+
+        private void ShowRenameError(string text) {
+            Message error = new("Invalid file name", text, [new MessageAction("OK", () => CurrentlyOpenModal = RenameModal)]);
+            CurrentlyOpenModal = error.ShowMessage;
+        }
+
+        private void QuickSaveWorld() {
+            SaveTitle = $"quicksave-{DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture)}{SaveFileExtension}";
+            SaveTheWorld();
+        }
+
         private void SaveModal() {
             if (DearUI.Modal("Save a world")) {
                 ImGui.SameLine();
@@ -351,6 +411,7 @@ namespace TranSimCS.SilkNet {
             try {
                 DataUtil.ValidateDeviceName(worldPath);
                 World.SaveToFile(worldPath);
+                Reload();
                 CurrentlyOpenModal = null;
             } catch(Exception e) {
                 Message error = Message.ErrorMessage("Failed to save the world " + SaveTitle, e, this);

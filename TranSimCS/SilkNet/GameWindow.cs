@@ -86,6 +86,7 @@ namespace TranSimCS.SilkNet {
 
 
         public string SaveTitle = "world.transim";
+        public string RenameTitle = "world.transim";
 
         public bool AreExamplesOpen;
         public void Reload() {
