@@ -122,11 +122,14 @@ namespace TranSimCS.Mode {
                         newModule.FacilityId = existing.FacilityId;
 
                         if (LastSnapResult.CandidateSocket != null && LastSnapResult.TargetSocket != null) {
-                            LastSnapResult.CandidateSocket.ConnectedModuleId = existing.Guid;
-                            LastSnapResult.CandidateSocket.ConnectedSocketId = LastSnapResult.TargetSocket.SocketId;
-                            
-                            LastSnapResult.TargetSocket.ConnectedModuleId = newModule.Guid;
-                            LastSnapResult.TargetSocket.ConnectedSocketId = LastSnapResult.CandidateSocket.SocketId;
+                            var placedSocket = newModule.Sockets.FirstOrDefault(s => s.SocketId == LastSnapResult.CandidateSocket.SocketId);
+                            if (placedSocket != null) {
+                                placedSocket.ConnectedModuleId = existing.Guid;
+                                placedSocket.ConnectedSocketId = LastSnapResult.TargetSocket.SocketId;
+
+                                LastSnapResult.TargetSocket.ConnectedModuleId = newModule.Guid;
+                                LastSnapResult.TargetSocket.ConnectedSocketId = placedSocket.SocketId;
+                            }
                         }
 
                         newModule.ConnectedModuleIds.Add(existing.Guid);

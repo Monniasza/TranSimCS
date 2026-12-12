@@ -90,6 +90,7 @@ namespace TranSimCS.Worlds {
                         //strip that owns it. Each entry carries the path GUID, which is what makes the
                         //same path reusable after loading rather than a duplicate being created.
                         var pathConverter = new Save2.SplinePathConverter(this);
+                        Paths.Clear();
                         reader0.Read();
                         if (reader0.TokenType != JsonTokenType.StartArray)
                             JsonProcessor.FailTokenTypes(ref reader0, JsonTokenType.StartArray);

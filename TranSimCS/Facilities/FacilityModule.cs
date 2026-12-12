@@ -88,7 +88,9 @@ namespace TranSimCS.Facilities {
                     break;
             }
 
-            Storage.Capacity *= UnitSizeProp.Value.Volume(); // Scale storage capacity based on module volume
+            if (Storage != null) {
+                Storage.Capacity *= UnitSizeProp.Value.Volume(); // Scale storage capacity based on module volume
+            }
             if (Terminal != null) {
                 // Scale docking slots and loading rate based on module perimeter (width + depth) to allow more docks for larger modules
                 var mul = UnitSizeProp.Value.x + UnitSizeProp.Value.z;

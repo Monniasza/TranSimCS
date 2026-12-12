@@ -112,6 +112,15 @@ namespace TranSimCS.Worlds.Paths {
         /// while a car is still on it.
         /// </para>
         /// </summary>
+        public void Clear() {
+            foreach (var path in _paths.Values.ToArray()) {
+                _pathsSpatial.Remove(path);
+                Owner._objects.Remove(path.Guid);
+                path.World = null;
+            }
+            _paths.Clear();
+        }
+
         internal void RunGC() {
             //First, orphan anything whose attachment points died. This must happen before collection so
             //that a path is never collected while a car is still on it.

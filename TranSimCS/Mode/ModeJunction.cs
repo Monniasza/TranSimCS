@@ -9,6 +9,7 @@ using TranSimCS.Roads.Node;
 using TranSimCS.Select;
 using TranSimCS.Setting;
 using TranSimCS.SilkNet;
+using TranSimCS.Spline;
 using TranSimCS.Worlds;
 
 namespace TranSimCS.Mode {
@@ -158,13 +159,21 @@ namespace TranSimCS.Mode {
                 var nodeA = preview.Nodes[strip.NodeA];
                 var nodeB = preview.Nodes[strip.NodeB];
                 if (Vector3.DistanceSquared(nodeA.Position, nodeB.Position) < 0.01f) continue;
+
+                var endA = ResolvePreviewEnd(nodeA, nodeB.Position, strip.ForcedEndA);
+                var endB = ResolvePreviewEnd(nodeB, nodeA.Position, strip.ForcedEndB);
+                var tangentA = endA == NodeEnd.Forward ? nodeA.Tangent : -nodeA.Tangent;
+                var tangentB = endB == NodeEnd.Forward ? nodeB.Tangent : -nodeB.Tangent;
+                var lateralA = new Vector3(tangentA.Z, 0, -tangentA.X).Normalized();
+                var lateralB = new Vector3(tangentB.Z, 0, -tangentB.X).Normalized();
                 var widthA = nodeA.Width / 2;
                 var widthB = nodeB.Width / 2;
+
                 var leftPts = GeometryUtils.GenerateSplinePoints(
-                    GeometryUtils.GenerateJoinSpline(nodeA.Position + nodeA.Lateral * widthA, nodeB.Position + nodeB.Lateral * widthB, nodeA.Tangent, nodeB.Tangent),
+                    BuildPreviewSpline(nodeA.Position + lateralA * widthA, nodeB.Position + lateralB * widthB, tangentA, tangentB, strip.StartWeight, strip.EndWeight),
                     accuracy);
                 var rightPts = GeometryUtils.GenerateSplinePoints(
-                    GeometryUtils.GenerateJoinSpline(nodeA.Position - nodeA.Lateral * widthA, nodeB.Position - nodeB.Lateral * widthB, nodeA.Tangent, nodeB.Tangent),
+                    BuildPreviewSpline(nodeA.Position - lateralA * widthA, nodeB.Position - lateralB * widthB, tangentA, tangentB, strip.StartWeight, strip.EndWeight),
                     accuracy);
                 var pair = UniformTexturing.UniformTexturedTwin(leftPts, rightPts, UniformTexturing.GenerateLaneStripVertexGen(new Color(64, 64, 64, 128)));
                 asphaltBin.DrawStrip(pair);
@@ -220,6 +229,19 @@ namespace TranSimCS.Mode {
         }
 
         CursorType IMode.GetCursor() => center != null ? CursorType.Add : CursorType.Default;
+
+        private static NodeEnd ResolvePreviewEnd(PlannedNode node, Vector3 otherPos, NodeEnd? forced) {
+            if (forced != null) return forced.Value;
+            var toOther = otherPos - node.Position;
+            return Vector3.Dot(node.Tangent, toOther) > 0 ? NodeEnd.Forward : NodeEnd.Backward;
+        }
+
+        private static Bezier3 BuildPreviewSpline(Vector3 startPos, Vector3 endPos, Vector3 startTangent, Vector3 endTangent, float startWeight, float endWeight) {
+            var spline = GeometryUtils.GenerateJoinSpline(startPos, endPos, startTangent, endTangent);
+            if (startWeight != 1f) spline.b = spline.a + (spline.b - spline.a) * startWeight;
+            if (endWeight != 1f) spline.c = spline.d + (spline.c - spline.d) * endWeight;
+            return spline;
+        }
 
         private static float WrapDeg(float v) {
             v = (v + 180f) % 360f;
