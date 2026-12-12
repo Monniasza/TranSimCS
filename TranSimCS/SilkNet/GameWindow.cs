@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using ImageMagick;
 using ImGuiNET;
 using NLog;
 using Silk.NET.Input;
@@ -16,13 +14,10 @@ using Silk.NET.OpenGL.Extensions.ImGui;
 using Silk.NET.Windowing;
 using TranSimCS.Geometry;
 using TranSimCS.Mode;
-using TranSimCS.Mode.RoadBuilder;
 using TranSimCS.Render;
 using TranSimCS.Select;
 using TranSimCS.Setting;
-using TranSimCS.Terrain;
 using TranSimCS.Worlds;
-using static Schedulers.JobScheduler;
 
 namespace TranSimCS.SilkNet {
     /// <summary>
@@ -107,7 +102,7 @@ namespace TranSimCS.SilkNet {
             //Create modes
             AvailableModes = [
                 new PickMode(this), new ModeDemolish(this), new ModeNode(this), new ModeSegment(this),
-                new ModeSection(this), new ModeConnection(this), new ModeJunction(this), new ModeMoveIt(this),
+                new ModeSection(this), new ModeConnection(this), new ModeMoveIt(this),
                 new ModeReverse(this), new ModeSplit(this), new ModeSplitAt(this), new ModeSpline(this),
                 new ModeTrafficLights(this), new ModeScreenshot(this), new ModeBuilding(this), //new ModeRoadBuilder(this),
             ];

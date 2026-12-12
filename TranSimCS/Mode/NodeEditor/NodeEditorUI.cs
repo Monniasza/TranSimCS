@@ -1,14 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
 using ImGuiNET;
-using LanguageExt;
-using TranSimCS.Collections;
 using TranSimCS.Geometry;
-using TranSimCS.Mode.RoadBuilder;
 using TranSimCS.Roads;
 using TranSimCS.Roads.Node;
 using TranSimCS.SilkNet;
@@ -20,9 +13,6 @@ namespace TranSimCS.Mode.NodeEditor {
 
         /// <summary>Height of the strip widget in pixels.</summary>
         private const float StripHeight = 64f;
-
-        /// <summary>Width of the clickable gap between lanes, in pixels.</summary>
-        private const float GapWidth = 8f;
 
         /// <summary>
         /// Draws the cross-section strip. Returns the lane the user clicked, or <see langword="null"/>.
@@ -86,37 +76,6 @@ namespace TranSimCS.Mode.NodeEditor {
                 DearUI.InputLaneSpec("", ref clipboard);
                 ImGui.EndChild();
             }
-        }
-
-        
-
-        /// <summary>
-        /// The cross-section coordinate of the gap at <paramref name="index"/>, matching the pickable
-        /// regions the renderer publishes.
-        /// </summary>
-        private static float GapCenter(Geometry.Interval<float>[] bounds, int index) {
-            if (index == 0) return bounds[0].Min;
-            if (index == bounds.Length) return bounds[^1].Max;
-            return (bounds[index - 1].Max + bounds[index].Min) / 2;
-        }
-
-        /// <summary>
-        /// Draws a small arrow showing which way traffic flows in the lane.
-        /// </summary>
-        private static void DrawDirectionArrow(ImDrawListPtr drawList, float left, float right, float y, bool reversed) {
-            var center = (left + right) / 2;
-            var half = MathF.Min((right - left) / 4, 8f);
-            if (half < 3) return;
-
-            var color = ImGui.GetColorU32(new Vector4(1, 1, 1, 0.9f));
-            var tip = reversed ? center - half : center + half;
-            var tail = reversed ? center + half : center - half;
-            drawList.AddLine(new Vector2(tail, y), new Vector2(tip, y), color, 2f);
-            drawList.AddTriangleFilled(
-                new Vector2(tip, y),
-                new Vector2(tip + (reversed ? half / 2 : -half / 2), y - half / 2),
-                new Vector2(tip + (reversed ? half / 2 : -half / 2), y + half / 2),
-                color);
         }
 
         /// <summary>
